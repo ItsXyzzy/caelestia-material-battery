@@ -4,7 +4,9 @@ A restyled battery popout for the [Caelestia](https://github.com/caelestia-dots/
 
 - A wide fill gauge that shows the charge, with the text changing colour as the fill passes under it
 - The time left shown inside the gauge, like `6h 29m left`, or `28m to full` while charging
-- Turns green and pulses while charging
+- Turns green while plugged in, using your colour scheme's success colours, with a pulse while it's actually charging that sweeps faster on a faster charger
+- Turns red at 15% or below on battery
+- Shows `Full`, or `Holding at 80%` when a charge limit stops it charging
 
 ## Screenshots
 ![Battery Screenshot](screenshots/batt_1.png)

@@ -23,11 +23,29 @@ Item {
         }
     }
 
-    readonly property bool charging: [UPowerDeviceState.Charging, UPowerDeviceState.FullyCharged, UPowerDeviceState.PendingCharge].includes(UPower.displayDevice.state)
-    readonly property color chargeFill: "#2e7d32"
-    readonly property color chargeTrack: "#c8e6c9"
-    readonly property color chargeOnTrack: "#1b5e20"
-    readonly property color chargeOnFill: "#e8f5e9"
+    // Plugged in turns the tank green. Charging (current actually going in) adds the
+    // pulse and the bolt, so a full battery or one held at a charge limit stays still.
+    readonly property bool pluggedIn: UPower.displayDevice.isLaptopBattery && !UPower.onBattery
+    readonly property bool charging: UPower.displayDevice.state === UPowerDeviceState.Charging
+    readonly property bool full: UPower.displayDevice.state === UPowerDeviceState.FullyCharged || (pluggedIn && Math.round(UPower.displayDevice.percentage * 100) === 100)
+    readonly property bool low: UPower.displayDevice.isLaptopBattery && UPower.onBattery && UPower.displayDevice.percentage <= lowThreshold
+    readonly property real lowThreshold: 0.15
+
+    readonly property color fillColour: pluggedIn ? Colours.palette.m3success : low ? Colours.palette.m3error : Colours.palette.m3secondary
+    readonly property color trackColour: pluggedIn ? Colours.palette.m3successContainer : low ? Colours.palette.m3errorContainer : Colours.palette.m3secondaryContainer
+    readonly property color onTrackAccent: pluggedIn ? Colours.palette.m3onSuccessContainer : low ? Colours.palette.m3onErrorContainer : Colours.palette.m3primary
+    readonly property color onTrackText: pluggedIn ? Colours.palette.m3onSuccessContainer : low ? Colours.palette.m3onErrorContainer : Colours.palette.m3onSurface
+    readonly property color onFillAccent: pluggedIn ? Colours.palette.m3onSuccess : low ? Colours.palette.m3onError : Colours.palette.m3primaryContainer
+    readonly property color onFillText: pluggedIn ? Colours.palette.m3onSuccess : low ? Colours.palette.m3onError : Colours.palette.m3onSecondary
+
+    // The pulse sweeps faster the harder it charges: about 20 W is normal speed,
+    // clamped between half and double. Stepped so small wobbles don't change it.
+    readonly property real chargeWatts: Math.abs(UPower.displayDevice.changeRate)
+    readonly property int pulseDuration: {
+        const ratio = Math.max(0.5, Math.min(2, 20 / Math.max(1, chargeWatts)));
+        return Tokens.anim.durations.expressiveSlowEffects * 3 * Math.round(ratio * 4) / 4;
+    }
+
     property real animPerc: UPower.displayDevice.percentage
 
     // true shows the clock time ("until 22:30") instead of the time left ("7h 12m left")
@@ -40,8 +58,11 @@ Item {
         const dev = UPower.displayDevice;
         if (!dev.isLaptopBattery)
             return "";
-        if (charging && Math.round(dev.percentage * 100) === 100)
+        if (full)
             return Tr.tr("Full");
+        // Plugged in but not charging, usually a charge limit.
+        if (pluggedIn && !charging)
+            return Tr.tr("Holding at %1").arg(Strings.percentOne(dev.percentage));
 
         const secs = UPower.onBattery ? dev.timeToEmpty : dev.timeToFull;
         if (secs <= 0)
@@ -75,13 +96,10 @@ Item {
         StyledClippingRect {
             id: tank
 
-            readonly property color baseFillColour: root.charging ? root.chargeFill : Colours.palette.m3secondary
-            readonly property color baseContainerColour: root.charging ? root.chargeTrack : Colours.palette.m3secondaryContainer
-
             Layout.fillWidth: true
             Layout.preferredHeight: 120
 
-            color: baseContainerColour
+            color: root.trackColour
             radius: Tokens.rounding.large
 
             Behavior on color {
@@ -96,10 +114,16 @@ Item {
                 anchors.fill: parent
                 anchors.margins: Tokens.padding.medium
 
-                accentColour: root.charging ? root.chargeOnTrack : Colours.palette.m3primary
-                textColour: root.charging ? root.chargeOnTrack : Colours.palette.m3onSurface
+                accentColour: root.onTrackAccent
+                textColour: root.onTrackText
 
                 Behavior on accentColour {
+                    CAnim {
+                        duration: Tokens.anim.durations.expressiveDefaultEffects
+                    }
+                }
+
+                Behavior on textColour {
                     CAnim {
                         duration: Tokens.anim.durations.expressiveDefaultEffects
                     }
@@ -114,7 +138,7 @@ Item {
                 anchors.bottom: parent.bottom
                 implicitWidth: parent.width * root.animPerc
 
-                color: tank.baseFillColour
+                color: root.fillColour
                 radius: Tokens.rounding.extraSmall
                 clip: true
 
@@ -149,16 +173,37 @@ Item {
                         }
                     }
 
+                    // Restarts itself after each sweep instead of looping, so a new
+                    // pulseDuration takes effect on the next sweep rather than mid-way.
+                    // Stops while the popout is hidden.
                     SequentialAnimation {
-                        running: root.charging
-                        loops: Animation.Infinite
+                        id: pulseAnim
+
+                        readonly property bool shouldRun: root.charging && root.visible
+
+                        onShouldRunChanged: {
+                            if (shouldRun) {
+                                restart();
+                            } else {
+                                stop();
+                                pulse.x = -pulse.width;
+                            }
+                        }
+                        onFinished: {
+                            if (shouldRun)
+                                start();
+                        }
+                        Component.onCompleted: {
+                            if (shouldRun)
+                                start();
+                        }
 
                         NumberAnimation {
                             target: pulse
                             property: "x"
                             from: -pulse.width
                             to: fillRect.width
-                            duration: Tokens.anim.durations.expressiveSlowEffects * 3
+                            duration: root.pulseDuration
                             easing: Tokens.anim.expressiveSlowEffects
                         }
                         PauseAnimation {
@@ -174,8 +219,8 @@ Item {
                     anchors.margins: tankLayout.anchors.margins
                     width: tankLayout.width
 
-                    accentColour: root.charging ? root.chargeOnFill : Colours.palette.m3primaryContainer
-                    textColour: root.charging ? root.chargeOnFill : Colours.palette.m3onSecondary
+                    accentColour: root.onFillAccent
+                    textColour: root.onFillText
 
                     Behavior on accentColour {
                         CAnim {
