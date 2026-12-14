@@ -65,7 +65,7 @@ missing=()
 grep -q "batteryWidth" "$STOCK" || missing+=("a battery popout sized by Tokens.sizes.bar.batteryWidth")
 grep -rqs "Caelestia.I18n" "$ROOT/modules" "$ROOT/services" || missing+=("the Caelestia.I18n module")
 grep -qs "percentOne" "$ROOT/utils/Strings.qml" || missing+=("Strings.percentOne")
-[ -f "$ROOT/components/StyledClippingRect.qml" ] || missing+=("components/StyledClippingRect.qml")
+[ -f "$ROOT/components/ClipRect.qml" ] || missing+=("components/ClipRect.qml")
 grep -qs "m3successContainer" "$ROOT/services/Colours.qml" || missing+=("the success colours in the palette (m3success)")
 if [ "${#missing[@]}" -gt 0 ]; then
     echo "This popout needs a newer Caelestia. Missing:"

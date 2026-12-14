@@ -93,7 +93,7 @@ Item {
         anchors.right: parent.right
         spacing: Tokens.spacing.medium
 
-        StyledClippingRect {
+        ClipRect {
             id: tank
 
             Layout.fillWidth: true
