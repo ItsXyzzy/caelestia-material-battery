@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell.Services.UPower
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
 import qs.components
 import qs.services
 import qs.utils
@@ -31,12 +32,12 @@ Item {
     readonly property bool low: UPower.displayDevice.isLaptopBattery && UPower.onBattery && UPower.displayDevice.percentage <= lowThreshold
     readonly property real lowThreshold: 0.15
 
-    readonly property color fillColour: pluggedIn ? Colours.palette.m3success : low ? Colours.palette.m3error : Colours.palette.m3secondary
-    readonly property color trackColour: pluggedIn ? Colours.palette.m3successContainer : low ? Colours.palette.m3errorContainer : Colours.palette.m3secondaryContainer
-    readonly property color onTrackAccent: pluggedIn ? Colours.palette.m3onSuccessContainer : low ? Colours.palette.m3onErrorContainer : Colours.palette.m3primary
-    readonly property color onTrackText: pluggedIn ? Colours.palette.m3onSuccessContainer : low ? Colours.palette.m3onErrorContainer : Colours.palette.m3onSurface
-    readonly property color onFillAccent: pluggedIn ? Colours.palette.m3onSuccess : low ? Colours.palette.m3onError : Colours.palette.m3primaryContainer
-    readonly property color onFillText: pluggedIn ? Colours.palette.m3onSuccess : low ? Colours.palette.m3onError : Colours.palette.m3onSecondary
+    readonly property color fillColour: pluggedIn ? Colours.palette.success : low ? Colours.palette.error : Colours.palette.secondary
+    readonly property color trackColour: pluggedIn ? Colours.palette.successContainer : low ? Colours.palette.errorContainer : Colours.palette.secondaryContainer
+    readonly property color onTrackAccent: pluggedIn ? Colours.palette.onSuccessContainer : low ? Colours.palette.onErrorContainer : Colours.palette.primary
+    readonly property color onTrackText: pluggedIn ? Colours.palette.onSuccessContainer : low ? Colours.palette.onErrorContainer : Colours.palette.onSurface
+    readonly property color onFillAccent: pluggedIn ? Colours.palette.onSuccess : low ? Colours.palette.onError : Colours.palette.primaryContainer
+    readonly property color onFillText: pluggedIn ? Colours.palette.onSuccess : low ? Colours.palette.onError : Colours.palette.onSecondary
 
     // The pulse sweeps faster the harder it charges: about 20 W is normal speed,
     // clamped between half and double. Stepped so small wobbles don't change it.
@@ -247,7 +248,7 @@ Item {
                 implicitWidth: child.implicitWidth + Tokens.padding.medium * 2
                 implicitHeight: child.implicitHeight + Tokens.padding.large
 
-                color: Colours.palette.m3error
+                color: Colours.palette.error
                 radius: Tokens.rounding.large
 
                 Column {
@@ -264,14 +265,14 @@ Item {
                             anchors.verticalCenterOffset: -font.pointSize / 10
 
                             text: "warning"
-                            color: Colours.palette.m3onError
+                            color: Colours.palette.onError
                         }
 
                         StyledText {
                             anchors.verticalCenter: parent.verticalCenter
                             // TRANSLATORS: charger or thermal warning: the battery cannot draw full power
                             text: Tr.tr("Performance degraded")
-                            color: Colours.palette.m3onError
+                            color: Colours.palette.onError
                             font: Tokens.font.title.small
                         }
 
@@ -280,7 +281,7 @@ Item {
                             anchors.verticalCenterOffset: -font.pointSize / 10
 
                             text: "warning"
-                            color: Colours.palette.m3onError
+                            color: Colours.palette.onError
                         }
                     }
 
@@ -288,7 +289,7 @@ Item {
                         anchors.horizontalCenter: parent.horizontalCenter
 
                         text: root.perfDegradationToString(PowerProfiles.degradationReason)
-                        color: Colours.palette.m3onError
+                        color: Colours.palette.onError
                     }
                 }
             }
@@ -311,13 +312,13 @@ Item {
             implicitWidth: saver.implicitHeight + balance.implicitHeight + perf.implicitHeight + Tokens.padding.medium * 2 + Tokens.spacing.largeIncreased * 2
             implicitHeight: Math.max(saver.implicitHeight, balance.implicitHeight, perf.implicitHeight) + Tokens.padding.small
 
-            color: Colours.tPalette.m3surfaceContainer
+            color: Colours.tPalette.surfaceContainer
             radius: Tokens.rounding.full
 
             StyledRect {
                 id: indicator
 
-                color: Colours.palette.m3primary
+                color: Colours.palette.primary
                 radius: Tokens.rounding.full
                 state: profiles.current
 
@@ -402,7 +403,7 @@ Item {
 
         StateLayer {
             radius: Tokens.rounding.full
-            color: profiles.current === parent.icon ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+            color: profiles.current === parent.icon ? Colours.palette.onPrimary : Colours.palette.onSurface
             onClicked: PowerProfiles.profile = parent.profile
         }
 
@@ -413,7 +414,7 @@ Item {
 
             text: parent.icon
             fontStyle: Tokens.font.icon.large
-            color: profiles.current === text ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
+            color: profiles.current === text ? Colours.palette.onPrimary : Colours.palette.onSurfaceVariant
             fill: profiles.current === text ? 1 : 0
 
             Behavior on fill {

@@ -66,7 +66,7 @@ grep -q "batteryWidth" "$STOCK" || missing+=("a battery popout sized by Tokens.s
 grep -rqs "Caelestia.I18n" "$ROOT/modules" "$ROOT/services" || missing+=("the Caelestia.I18n module")
 grep -qs "percentOne" "$ROOT/utils/Strings.qml" || missing+=("Strings.percentOne")
 [ -f "$ROOT/components/ClipRect.qml" ] || missing+=("components/ClipRect.qml")
-grep -qs "m3successContainer" "$ROOT/services/Colours.qml" || missing+=("the success colours in the palette (m3success)")
+grep -qs "import Caelestia.Scheme" "$ROOT/components/StyledText.qml" || missing+=("the Caelestia.Scheme module (caelestia-shell 2.7.0 or newer)")
 if [ "${#missing[@]}" -gt 0 ]; then
     echo "This popout needs a newer Caelestia. Missing:"
     printf '  - %s\n' "${missing[@]}"
@@ -123,5 +123,5 @@ else
 fi
 
 echo
-echo "Done. Restart the shell (log out and back in, or stop it and run 'caelestia shell')."
+echo "Done. Restart the shell with: caelestia shell restart"
 echo "To change the time options, run ./install.sh again. To undo: ./uninstall.sh"
